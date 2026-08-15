@@ -1,5 +1,4 @@
-﻿# app/app.py
-import os
+﻿import os
 from flask import Flask, render_template, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from flasgger import Swagger
@@ -10,8 +9,8 @@ db = SQLAlchemy()
 def create_app() -> Flask:
     app = Flask(
         __name__,
-        static_folder="static",
-        template_folder="templates",
+        static_folder="../static",
+        template_folder="../templates",
     )
 
     # Swagger
@@ -29,15 +28,21 @@ def create_app() -> Flask:
 
     @app.route("/favicon.ico")
     def favicon():
-        return send_from_directory("static", "favicon.ico")
+        return send_from_directory(app.static_folder, "favicon.ico")
 
     @app.route("/css/<path:filename>")
     def css(filename: str):
-        return send_from_directory("static/css", filename)
+        return send_from_directory(app.static_folder, f"css/{filename}")
 
     @app.route("/js/<path:filename>")
     def js(filename: str):
-        return send_from_directory("static/js", filename)
+        return send_from_directory(app.static_folder, f"js/{filename}")
+
+    # Медиа
+    @app.route("/media/<path:filename>")
+    def media(filename: str):
+        media_dir = os.path.join(os.path.dirname(__file__), "media")
+        return send_from_directory(media_dir, filename)
 
     # БД
     db_uri = os.getenv(
@@ -56,9 +61,9 @@ def create_app() -> Flask:
     app.register_blueprint(users_bp)
     app.register_blueprint(media_bp)
 
+    # Catch-all для Vue Router (SPA) — должен быть ПОСЛЕ всех статических роутов
+    @app.route("/<path:path>")
+    def catch_all(path: str):
+        return render_template("index.html")
+
     return app
-
-
-if __name__ == "__main__":
-    app = create_app()
-    app.run(host="0.0.0.0", port=8000, debug=True)

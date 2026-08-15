@@ -15,8 +15,8 @@ COPY requirements.txt ./
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Копируем весь проект
-COPY .. .
+# Копируем весь проект (исправлено: COPY . . вместо COPY .. .)
+COPY . .
 
 # Переменные окружения Flask
 ENV FLASK_APP=app.app

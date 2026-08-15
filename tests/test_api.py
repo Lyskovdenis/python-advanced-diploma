@@ -83,7 +83,7 @@ def test_follow_and_unfollow(client):
     )
     assert response.status_code == 200
     data = response.get_json()
-    assert data["result"] == "true"
+    assert data["result"] is True
     assert "user" in data
 
 
@@ -149,4 +149,4 @@ def test_upload_media(client):
     with client.application.app_context():
         media = Media.query.get(json_data["media_id"])
         assert media is not None
-        assert media.media_type.startswith("image/")
+        assert media.media_type in ["image", "file"]

@@ -1,0 +1,239 @@
+{
+  "info": {
+    "_postman_id": "twitter-clone-api-v1",
+    "name": "Twitter Clone API",
+    "description": "API для итогового проекта курса Python Advanced",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01_Get_My_Profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "api-key",
+            "value": "test",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost/api/users/me",
+          "protocol": "http",
+          "host": ["localhost"],
+          "path": ["api", "users", "me"]
+        }
+      }
+    },
+    {
+      "name": "02_Get_Tweets",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "api-key",
+            "value": "test",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost/api/tweets",
+          "protocol": "http",
+          "host": ["localhost"],
+          "path": ["api", "tweets"]
+        }
+      }
+    },
+    {
+      "name": "03_Get_Trends",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost/api/trends",
+          "protocol": "http",
+          "host": ["localhost"],
+          "path": ["api", "trends"]
+        }
+      }
+    },
+    {
+      "name": "04_Get_User_Profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "api-key",
+            "value": "test",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost/api/users/2",
+          "protocol": "http",
+          "host": ["localhost"],
+          "path": ["api", "users", "2"]
+        }
+      }
+    },
+    {
+      "name": "05_Follow_User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "api-key",
+            "value": "test",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost/api/users/2/follow",
+          "protocol": "http",
+          "host": ["localhost"],
+          "path": ["api", "users", "2", "follow"]
+        }
+      }
+    },
+    {
+      "name": "06_Unfollow_User",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "api-key",
+            "value": "test",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost/api/users/2/follow",
+          "protocol": "http",
+          "host": ["localhost"],
+          "path": ["api", "users", "2", "follow"]
+        }
+      }
+    },
+    {
+      "name": "07_Like_Tweet",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "api-key",
+            "value": "test",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost/api/tweets/1/likes",
+          "protocol": "http",
+          "host": ["localhost"],
+          "path": ["api", "tweets", "1", "likes"]
+        }
+      }
+    },
+    {
+      "name": "08_Unlike_Tweet",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "api-key",
+            "value": "test",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost/api/tweets/1/likes",
+          "protocol": "http",
+          "host": ["localhost"],
+          "path": ["api", "tweets", "1", "likes"]
+        }
+      }
+    },
+    {
+      "name": "09_Create_Tweet",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "api-key",
+            "value": "test",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tweet_data\": \"Test tweet from Postman\",\n  \"tweet_media_ids\": []\n}"
+        },
+        "url": {
+          "raw": "http://localhost/api/tweets",
+          "protocol": "http",
+          "host": ["localhost"],
+          "path": ["api", "tweets"]
+        }
+      }
+    },
+    {
+      "name": "10_Upload_Media",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "api-key",
+            "value": "test",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost/api/medias",
+          "protocol": "http",
+          "host": ["localhost"],
+          "path": ["api", "medias"]
+        }
+      }
+    },
+    {
+      "name": "11_Delete_Tweet",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "api-key",
+            "value": "test",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost/api/tweets/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "path": ["api", "tweets", "1"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost",
+      "type": "string"
+    }
+  ]
+}

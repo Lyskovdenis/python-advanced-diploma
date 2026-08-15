@@ -1,14 +1,20 @@
 ﻿from flask import Blueprint, request, jsonify
 from sqlalchemy import select, func
-from app.models import Tweet, User, Media, likes, retweets, follows
-from app.app import db
+from app.models import Tweet, User, Media, likes, retweets, follows, db
 from app.serializers import tweet_to_dict
+import os
+from datetime import datetime, timezone
 
 tweets_bp = Blueprint("tweets", __name__)
 
 
 def get_current_user() -> User | None:
-    api_key = request.headers.get("api-key")
+    api_key = (
+        request.headers.get('api-key')
+        or request.headers.get('Api-Key')
+        or request.headers.get('X-Api-Key')
+        or request.headers.get('Authorization')
+    )
     if not api_key:
         return None
     return User.query.filter_by(api_key=api_key).first()
@@ -115,6 +121,43 @@ def get_tweet(tweet_id: int):
         "result": True,
         "tweet": tweet_to_dict(tweet),
     }), 200
+
+
+@tweets_bp.route("/api/tweets/<int:tweet_id>", methods=["PATCH"])
+def update_tweet(tweet_id: int):
+    """Редактирование твита"""
+    user = get_current_user()
+    if user is None:
+        return jsonify({
+            "result": False,
+            "error_type": "auth_error",
+            "error_message": "api-key header is missing or invalid",
+        }), 401
+
+    tweet = Tweet.query.get(tweet_id)
+    if tweet is None:
+        return jsonify({
+            "result": False,
+            "error_type": "not_found",
+            "error_message": "Tweet not found",
+        }), 404
+
+    if tweet.author_id != user.id:
+        return jsonify({
+            "result": False,
+            "error_type": "permission_error",
+            "error_message": "You can only edit your own tweets",
+        }), 403
+
+    payload = request.get_json(silent=True) or {}
+    tweet_data = payload.get("tweet_data")
+
+    if tweet_data is not None and isinstance(tweet_data, str):
+        tweet.content = tweet_data
+        tweet.created_at = datetime.now(timezone.utc)
+        db.session.commit()
+
+    return jsonify({"result": True, "tweet_id": tweet.id}), 200
 
 
 @tweets_bp.route("/api/tweets/<int:tweet_id>", methods=["DELETE"])
@@ -264,3 +307,87 @@ def unretweet_tweet(tweet_id: int):
     db.session.commit()
 
     return jsonify({"result": True}), 200
+
+
+@tweets_bp.route("/api/trends", methods=["GET"])
+def get_trends():
+    """Заглушка для трендов"""
+    trends = [
+        {
+            "name": "#GoLang",
+            "tweetsCount": 155000,
+            "hashtag": "#GoLang",
+            "tweet_count": 155000,
+        },
+        {
+            "name": "#Python",
+            "tweetsCount": 121000,
+            "hashtag": "#Python",
+            "tweet_count": 121000,
+        },
+        {
+            "name": "#DevConf2022",
+            "tweetsCount": 90000,
+            "hashtag": "#DevConf2022",
+            "tweet_count": 90000,
+        },
+    ]
+
+    return jsonify({
+        "result": True,
+        "trends": trends,
+    }), 200
+
+
+@tweets_bp.route("/api/medias", methods=["POST"])
+def upload_media():
+    user = get_current_user()
+    if user is None:
+        return jsonify({
+            "result": False,
+            "error_type": "auth_error",
+            "error_message": "api-key header is missing or invalid",
+        }), 401
+
+    if 'file' not in request.files:
+        return jsonify({
+            "result": False,
+            "error_type": "validation_error",
+            "error_message": "No file part in the request",
+        }), 400
+
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({
+            "result": False,
+            "error_type": "validation_error",
+            "error_message": "No selected file",
+        }), 400
+
+    from datetime import datetime
+    import uuid
+
+    original_filename = file.filename or "unnamed"
+    ext = os.path.splitext(original_filename)[1].lower()
+    unique_filename = f"{uuid.uuid4().hex}{ext}"
+
+    media_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "media")
+    os.makedirs(media_dir, exist_ok=True)
+
+    file_path = os.path.join(media_dir, unique_filename)
+    file.save(file_path)
+
+    media_type = "image" if ext in [".jpg", ".jpeg", ".png", ".gif", ".webp"] else "file"
+
+    media = Media(
+        file_path=unique_filename,
+        media_type=media_type,
+        created_at=datetime.utcnow(),
+    )
+    db.session.add(media)
+    db.session.commit()
+
+    return jsonify({
+        "result": True,
+        "media_id": media.id
+    }), 201

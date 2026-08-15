@@ -30,31 +30,26 @@
    docker-compose up -d
    ```
 
-   Это создаст и запустит два сервиса:
-   - `web` — Flask‑приложение (доступно по `http://localhost:8000`);
-   - `db` — PostgreSQL (порт `5432`).
+   Это создаст и запустит три сервиса:
+   - `web` — Flask‑приложение (API доступно по `http://localhost:8000`);
+   - `db` — PostgreSQL (порт `5432`);
+   - `server` — nginx (фронтенд и прокси API, доступен по `http://localhost`).
 
-3. Инициализируйте базу данных (создание таблиц и тестового пользователя):
+3. Откройте в браузере:
 
-   ```bash
-   docker-compose exec web python init_db.py
-   ```
-
-4. Откройте в браузере:
-
-   - UI: `http://localhost:8000/`
+   - UI: `http://localhost/`
    - Swagger‑документация API: `http://localhost:8000/apidocs`
 
 ## API
 
-Все endpoint’ы требуют заголовок `api-key` с ключом пользователя. Примеры запросов:
+Все endpoint'ы требуют заголовок `api-key` с ключом пользователя. Примеры запросов:
 
 ### Загрузка медиа
 
 ```http
 POST /api/medias
 Headers:
-  api-key: test-key
+  api-key: test
 Content-Type: multipart/form-data
 
 Body:
@@ -75,7 +70,7 @@ Body:
 ```http
 POST /api/tweets
 Headers:
-  api-key: test-key
+  api-key: test
   Content-Type: application/json
 
 Body:
@@ -99,7 +94,7 @@ Body:
 ```http
 GET /api/tweets
 Headers:
-  api-key: test-key
+  api-key: test
 ```
 
 Ответ:
@@ -111,12 +106,21 @@ Headers:
     {
       "id": 4,
       "content": "Твит от User 2",
+      "text": "Твит от User 2",
+      "tweet_data": "Твит от User 2",
       "attachments": [],
       "author": {
         "id": 2,
-        "name": "User 2"
+        "name": "User 2",
+        "username": "User 2"
       },
-      "likes": []
+      "user": {
+        "id": 2,
+        "name": "User 2",
+        "username": "User 2"
+      },
+      "likes": [],
+      "stamp": "2026-08-09T23:04:43.147190+00:00"
     }
   ]
 }
@@ -127,13 +131,13 @@ Headers:
 ```http
 POST /api/tweets/<id>/likes
 Headers:
-  api-key: test-key
+  api-key: test
 ```
 
 ```http
 DELETE /api/tweets/<id>/likes
 Headers:
-  api-key: test-key
+  api-key: test
 ```
 
 ### Подписка / отписка
@@ -141,13 +145,13 @@ Headers:
 ```http
 POST /api/users/<id>/follow
 Headers:
-  api-key: test-key
+  api-key: test
 ```
 
 ```http
 DELETE /api/users/<id>/follow
 Headers:
-  api-key: test-key
+  api-key: test
 ```
 
 ### Профиль пользователя
@@ -155,16 +159,16 @@ Headers:
 ```http
 GET /api/users/me
 Headers:
-  api-key: test-key
+  api-key: test
 ```
 
 ```http
 GET /api/users/<id>
 Headers:
-  api-key: test-key
+  api-key: test
 ```
 
-Полное описание всех endpoint’ов доступно в Swagger UI: `http://localhost:8000/apidocs`.
+Полное описание всех endpoint'ов доступно в Swagger UI: `http://localhost:8000/apidocs`.
 
 ## Структура проекта
 
@@ -174,15 +178,16 @@ Headers:
 │   ├── app.py          # Создание Flask, регистрация blueprint'ов
 │   ├── models.py       # Модели SQLAlchemy (User, Tweet, Media, …)
 │   ├── serializers.py  # Функции сериализации (tweet_to_dict, user_profile_to_dict)
+│   ├── media/          # Загруженные изображения
 │   └── routes
 │       ├── __init__.py
 │       ├── tweets.py   # Роуты /api/tweets, /likes, /retweet
 │       ├── users.py    # Роуты /api/users/me, /api/users/<id>, /follow
-│       └── media.py    # Роуты /api/medias, /media/<filename>
-├── static
-│   ├── css
-│   ├── js
-│   └── media           # Загруженные изображения
+│       └── media.py    # Роуты /api/medias
+├── server
+│   ├── static/         # Скомпилированный фронтенд (JS, CSS)
+│   ├── nginx.conf      # Конфигурация nginx
+│   └── Dockerfile
 ├── templates
 │   └── index.html      # Фронтенд‑шаблон
 ├── tests
@@ -191,8 +196,6 @@ Headers:
 ├── docker-compose.yml
 ├── Dockerfile
 ├── requirements.txt
-├── init_db.py          # Скрипт инициализации БД (создание таблиц и тестового пользователя)
-├── mypy.ini            # Конфигурация mypy
 ├── wsgi.py             # Точка входа для WSGI‑серверов
 └── README.md
 ```
@@ -212,7 +215,7 @@ docker-compose exec web mypy -p app
 - Пользователи и их `api-key` хранятся в таблице `users` в PostgreSQL.
 - Лента формируется из твитов тех пользователей, на которых подписан текущий пользователь, и сортируется по популярности (сумма лайков и ретвитов), затем по времени.
 - Для демонстрации в базе уже созданы пользователи:
-  - `id = 1`, `name = "Cool Dev"`, `api_key = "test-key"`
+  - `id = 1`, `name = "New Name"`, `api_key = "test"`
   - `id = 2`, `name = "User 2"`, `api_key = "test-key-2"`
 
 ## Развёртывание
